@@ -602,6 +602,19 @@ function boot() {
         pageStyle.minHeight
       ].join()
     );
+    // YouTube's scroll listener (on document capture here: a scroll does not bubble) must not
+    // see the page scroll, while a scroll outside the panel still reaches it.
+    const seen = [];
+    const youtube = (e) => seen.push(e.target === main ? 'page' : 'other');
+    win.document.addEventListener('scroll', youtube, true);
+    main.dispatchEvent(new win.Event('scroll'));
+    win.document.body.dispatchEvent(new win.Event('scroll'));
+    win.document.removeEventListener('scroll', youtube, true);
+    t(
+      "a settings page's scroll stops before YouTube's listener; the page's own still reaches it",
+      seen.join() === 'other',
+      seen.join()
+    );
     // A width of its own: shrink-to-fit made the panel change width, and
     // recentre, with every tab.
     const container = /\.ytaf-ui-container\{([^}]*)\}/.exec(css.replace(/\s+/g, ''));

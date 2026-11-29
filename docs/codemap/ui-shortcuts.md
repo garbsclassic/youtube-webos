@@ -165,25 +165,32 @@ Clicks a YouTube button, and calls its component's onSelect() when it has one.
 
 ## ui/shortcuts/oled.js
 
-> The OLED black overlay, with a keep-alive so the TV does not sleep under it.
+> The OLED black overlay. webOS holds its screensaver off while a video is playing, and nothing else in this page can: webOSDev and webOS are undefined here, and a key this mod sends is untrusted, so it does not reset the TV's idle timer (the synthetic Up presses this used to send did nothing). So the overlay leans on playback: entered with a video playing, it resumes that video if something pauses it; entered with nothing playing, it warns that the screensaver may come on.
 
-37 lines · imports [core/remote.js](core.md#mod-remote-js), [ui/dom.js](ui.md#mod-dom-js), [ui/toast/index.js](ui-toast.md#mod-index-js) · imported by [ui/shortcuts/actions.js](#mod-actions-js), [ui/shortcuts/router.js](#mod-router-js)
+63 lines · imports [core/dom.js](core.md#mod-dom-js), [ui/dom.js](ui.md#mod-dom-js), [ui/toast/index.js](ui-toast.md#mod-index-js) · imported by [ui/shortcuts/actions.js](#mod-actions-js), [ui/shortcuts/router.js](#mod-router-js)
 
 <a id="fn-oled-js-isoledoverlayactive"></a>
-**`isOledOverlayActive()`** · function, exported · L13–15
+**`isOledOverlayActive()`** · function, exported · L20–22
 
 Whether the black OLED overlay is showing.
 
 - **Called by:** [ui/shortcuts/actions.js › ACTIONS.config_menu.run](#fn-actions-js-actions-config-menu-run), [ui/shortcuts/router.js › onKeyDown](#fn-router-js-onkeydown)
 
+<a id="fn-oled-js-isplaying"></a>
+**`isPlaying(video)`** · function · L25–27
+
+A video that is playing now: not paused and not at its end.
+
+- **Called by:** [toggleOledOverlay](#fn-oled-js-toggleoledoverlay)
+
 <a id="fn-oled-js-toggleoledoverlay"></a>
-**`toggleOledOverlay()`** · function, exported · L18–37
+**`toggleOledOverlay()`** · function, exported · L34–63
 
-The OLED black overlay with its keep-alive, toggled by the toggle_oled shortcut.
+The OLED black overlay, toggled by the toggle_oled shortcut. Entered over a playing video, it checks every 30s that the video still plays and resumes it otherwise; a video the user paused before entering is left paused.
 
-- **Calls:** [core/remote.js › sendKey](core.md#fn-remote-js-sendkey), [ui/dom.js › createElement](ui.md#fn-dom-js-createelement), [ui/toast/index.js › showNotification](ui-toast.md#fn-index-js-shownotification)
+- **Calls:** [core/dom.js › getVideo](core.md#fn-dom-js-getvideo), [ui/dom.js › createElement](ui.md#fn-dom-js-createelement), [isPlaying](#fn-oled-js-isplaying), [ui/toast/index.js › showNotification](ui-toast.md#fn-index-js-shownotification)
 - **Called by:** [ui/shortcuts/actions.js › ACTIONS.config_menu.run](#fn-actions-js-actions-config-menu-run), [ui/shortcuts/router.js › onKeyDown](#fn-router-js-onkeydown)
-- **Browser:** `setInterval`, `setTimeout`
+- **Browser:** `setInterval`
 
 <a id="mod-page-js"></a>
 
@@ -379,7 +386,7 @@ Ends a swallowed Back hold; its keyup does not reach YouTube either.
 
 > Seeking: chapter skips read off the progress bar, and burst seeking that batches rapid presses into one jump.
 
-233 lines · imports [core/dom.js](core.md#mod-dom-js), [core/page-state.js](core.md#mod-page-state-js), [core/remote.js](core.md#mod-remote-js), [core/selectors.js](core.md#mod-selectors-js), [ui/toast/index.js](ui-toast.md#mod-index-js), [ui/shortcuts/helpers.js](#mod-helpers-js), [ui/shortcuts/log.js](#mod-log-js) · imported by [ui/shortcuts/actions.js](#mod-actions-js)
+239 lines · imports [core/dom.js](core.md#mod-dom-js), [core/page-state.js](core.md#mod-page-state-js), [core/remote.js](core.md#mod-remote-js), [core/selectors.js](core.md#mod-selectors-js), [ui/toast/index.js](ui-toast.md#mod-index-js), [ui/shortcuts/helpers.js](#mod-helpers-js), [ui/shortcuts/log.js](#mod-log-js) · imported by [ui/shortcuts/actions.js](#mod-actions-js)
 
 <a id="fn-seek-js-getchapterels"></a>
 **`getChapterEls()`** · function · L43–53
@@ -438,7 +445,7 @@ The size of the next press's jump: the bound step for the first two presses of a
 - **Called by:** [performBurstSeek](#fn-seek-js-performburstseek)
 
 <a id="fn-seek-js-applypendingseek"></a>
-**`applyPendingSeek()`** · function · L172–190
+**`applyPendingSeek()`** · function · L172–196
 
 Moves the video by the part not applied yet, clamped to the video.
 
@@ -446,7 +453,7 @@ Moves the video by the part not applied yet, clamped to the video.
 - **Called by:** [performBurstSeek](#fn-seek-js-performburstseek)
 
 <a id="fn-seek-js-performburstseek"></a>
-**`performBurstSeek(seconds, repeat)`** · function, exported · L203–233
+**`performBurstSeek(seconds, repeat)`** · function, exported · L209–239
 
 One press of a burst: the toast shows the running total at once, the video is moved by the pending part once the presses pause for 200 ms (a seek per press froze the UI), and a change of direction starts the run over (toast total, press count and step); the part not applied yet still counts. From the third press of a run the step doubles (nextSeekStep); another seek key in the same direction adds to the total but starts its own doubling over. The reset 1.2s later ends only the run: the part not applied yet is the seek timer's, and a stalled event loop may run the two in either order.
 

@@ -190,6 +190,7 @@
     "features/sponsorblock/index.js",
     "features/video-quality/index.js",
     "features/watch/index.js",
+    "ui/shortcuts/oled.js",
     "ui/shortcuts/router.js",
     "ui/shortcuts/seek.js",
     "ui/styles/html-classes.js"
@@ -488,7 +489,6 @@
     "ui/panel/keyboard.js",
     "ui/shortcuts/bindings.js",
     "ui/shortcuts/helpers.js",
-    "ui/shortcuts/oled.js",
     "ui/shortcuts/playback.js",
     "ui/shortcuts/router.js",
     "ui/shortcuts/seek.js"
@@ -5244,7 +5244,7 @@
   },
   {
    "path": "ui/panel/panel.js",
-   "lines": 289,
+   "lines": 302,
    "header": "The options panel: the container and its tab menu, showing and hiding it and keeping focus inside it.",
    "imports": [
     {
@@ -5347,7 +5347,12 @@
    "atLoad": {
     "calls": [
      "core/log.js#createLogger"
-    ]
+    ],
+    "events": {
+     "listen": [
+      "scroll"
+     ]
+    }
    },
    "functions": [
     "ui/panel/panel.js#createDeferredBuilder",
@@ -5620,18 +5625,17 @@
   },
   {
    "path": "ui/shortcuts/oled.js",
-   "lines": 37,
-   "header": "The OLED black overlay, with a keep-alive so the TV does not sleep under it.",
+   "lines": 63,
+   "header": "The OLED black overlay. webOS holds its screensaver off while a video is playing, and nothing else in this page can: webOSDev and webOS are undefined here, and a key this mod sends is untrusted, so it does not reset the TV's idle timer (the synthetic Up presses this used to send did nothing). So the overlay leans on playback: entered with a video playing, it resumes that video if something pauses it; entered with nothing playing, it warns that the screensaver may come on.",
    "imports": [
     {
      "from": "ui/shortcuts/oled.css",
      "names": []
     },
     {
-     "from": "core/remote.js",
+     "from": "core/dom.js",
      "names": [
-      "REMOTE_KEYS",
-      "sendKey"
+      "getVideo"
      ]
     },
     {
@@ -5658,6 +5662,7 @@
    "atLoad": {},
    "functions": [
     "ui/shortcuts/oled.js#isOledOverlayActive",
+    "ui/shortcuts/oled.js#isPlaying",
     "ui/shortcuts/oled.js#toggleOledOverlay"
    ]
   },
@@ -5890,7 +5895,7 @@
   },
   {
    "path": "ui/shortcuts/seek.js",
-   "lines": 233,
+   "lines": 239,
    "header": "Seeking: chapter skips read off the progress bar, and burst seeking that batches rapid presses into one jump.",
    "imports": [
     {
@@ -6827,6 +6832,7 @@
     "features/screensaver-fix/index.js#findWatchVideo",
     "features/sponsorblock/index.js#SponsorBlockHandler.bindOrWaitForVideo",
     "features/sponsorblock/index.js#SponsorBlockHandler.updateLabels",
+    "ui/shortcuts/oled.js#toggleOledOverlay",
     "ui/shortcuts/router.js#onKeyDown",
     "ui/shortcuts/seek.js#applyPendingSeek",
     "ui/shortcuts/seek.js#doSkipChapter"
@@ -7595,7 +7601,6 @@
     "features/screensaver-fix/shorts-keep-alive.js#setShortsKeepAlive",
     "features/video-quality/kickstart.js#dismissRaisedControls",
     "ui/shortcuts/helpers.js#simulateBack",
-    "ui/shortcuts/oled.js#toggleOledOverlay",
     "ui/shortcuts/playback.js#hideControlsAfterPause",
     "ui/shortcuts/seek.js#doSkipChapter"
    ]
@@ -18992,8 +18997,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    105,
-    107
+    118,
+    120
    ],
    "description": "Whether the options panel is currently shown.",
    "calledBy": [
@@ -19008,8 +19013,8 @@
    "params": "afterToggle",
    "exported": false,
    "lines": [
-    115,
-    146
+    128,
+    159
    ],
    "description": "The heading with the logo. A logo click (a Magic Remote pointer affordance; the logo is not in the focus order) flips the theme and hands focus back through `afterToggle`; the UI Theme row on the UI Tweaks page is the key path. There is one drawn logo per look (blue, red, dark): the <html> theme classes pick the one shown (panel.css, theme-red.css, theme-oled.css). A CSS filter on the blue image came out orange for red and too bright for OLED.",
    "calls": [
@@ -19027,8 +19032,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    117,
-    122
+    130,
+    135
    ],
    "description": "Switches to the next UI theme (a click on the logo).",
    "calls": [
@@ -19051,8 +19056,8 @@
    "params": "src, variant",
    "exported": false,
    "lines": [
-    127,
-    134
+    140,
+    147
    ],
    "description": "One of the heading's logos (one per theme; CSS shows the current one); a click switches the theme.",
    "calls": [
@@ -19069,8 +19074,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    152,
-    230
+    165,
+    243
    ],
    "description": "Builds the options panel: heading, tab bar, the Main page (the others are built later), the keyboard handler and the focus trap. Returns the element and its controls.",
    "calls": [
@@ -19094,8 +19099,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    165,
-    165
+    178,
+    178
    ],
    "description": "Shows the SponsorBlock segment popup beside the panel while its page is open on a watch page.",
    "calls": [
@@ -19112,8 +19117,8 @@
    "params": "pageIndex",
    "exported": false,
    "lines": [
-    171,
-    189
+    184,
+    202
    ],
    "description": "Shows page `pageIndex` (building it first if needed), marks its tab, and moves the focus into it unless the user is on the tab bar.",
    "calls": [
@@ -19131,8 +19136,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    224,
-    224
+    237,
+    237
    ],
    "description": "The tab button of the open page."
   },
@@ -19143,8 +19148,8 @@
    "params": "visible",
    "exported": true,
    "lines": [
-    236,
-    282
+    249,
+    295
    ],
    "description": "Opens (building it the first time) or closes the options panel, with its keyboard handler, focus trap and popup. Toggles are ignored for 500 ms after the first build.",
    "calls": [
@@ -19166,8 +19171,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    289,
-    289
+    302,
+    302
    ],
    "description": "Test hook: whether the panel takes toggles again (the first build's 500 ms block is over)."
   },
@@ -19452,13 +19457,28 @@
    "params": "",
    "exported": true,
    "lines": [
-    13,
-    15
+    20,
+    22
    ],
    "description": "Whether the black OLED overlay is showing.",
    "calledBy": [
     "ui/shortcuts/actions.js#ACTIONS.config_menu.run",
     "ui/shortcuts/router.js#onKeyDown"
+   ]
+  },
+  {
+   "id": "ui/shortcuts/oled.js#isPlaying",
+   "name": "isPlaying",
+   "kind": "function",
+   "params": "video",
+   "exported": false,
+   "lines": [
+    25,
+    27
+   ],
+   "description": "A video that is playing now: not paused and not at its end.",
+   "calledBy": [
+    "ui/shortcuts/oled.js#toggleOledOverlay"
    ]
   },
   {
@@ -19468,18 +19488,18 @@
    "params": "",
    "exported": true,
    "lines": [
-    18,
-    37
+    34,
+    63
    ],
-   "description": "The OLED black overlay with its keep-alive, toggled by the toggle_oled shortcut.",
+   "description": "The OLED black overlay, toggled by the toggle_oled shortcut. Entered over a playing video, it checks every 30s that the video still plays and resumes it otherwise; a video the user paused before entering is left paused.",
    "calls": [
-    "core/remote.js#sendKey",
+    "core/dom.js#getVideo",
     "ui/dom.js#createElement",
+    "ui/shortcuts/oled.js#isPlaying",
     "ui/toast/index.js#showNotification"
    ],
    "browser": [
-    "setInterval",
-    "setTimeout"
+    "setInterval"
    ],
    "calledBy": [
     "ui/shortcuts/actions.js#ACTIONS.config_menu.run",
@@ -20013,7 +20033,7 @@
    "exported": false,
    "lines": [
     172,
-    190
+    196
    ],
    "description": "Moves the video by the part not applied yet, clamped to the video.",
    "calls": [
@@ -20030,8 +20050,8 @@
    "params": "seconds, repeat",
    "exported": true,
    "lines": [
-    203,
-    233
+    209,
+    239
    ],
    "description": "One press of a burst: the toast shows the running total at once, the video is moved by the pending part once the presses pause for 200 ms (a seek per press froze the UI), and a change of direction starts the run over (toast total, press count and step); the part not applied yet still counts. From the third press of a run the step doubles (nextSeekStep); another seek key in the same direction adds to the total but starts its own doubling over. The reset 1.2s later ends only the run: the part not applied yet is the seek timer's, and a stalled event loop may run the two in either order.",
    "calls": [
@@ -22536,6 +22556,11 @@
    "listen": [
     "features/screensaver-fix/index.js#(top level)",
     "features/sponsorblock/video-events.js#bindWindowEvents"
+   ]
+  },
+  "scroll": {
+   "listen": [
+    "ui/panel/panel.js#(top level)"
    ]
   },
   "seeking": {

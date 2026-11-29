@@ -6,7 +6,8 @@
   top: 1.85vh;
   right: 2vh;
   max-width: 40vh;
-  z-index: 1200;
+  /* Above the OLED black overlay (10000), so its warning is read. */
+  z-index: 10001;
   /* Each toast as wide as its own text, against the right edge: as a block in
      a shrink-to-fit container, every toast took the widest one's width and
      they all resized whenever a longer one came or went. */
@@ -48,6 +49,8 @@
   color: #e6e4d9;
   line-height: 1.4;
   letter-spacing: 0.01rem;
+  /* The text is set with textContent: a \n in a message is a line break only with this. */
+  white-space: pre-line;
   text-align: end;
 }
 

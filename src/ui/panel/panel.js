@@ -99,6 +99,19 @@ function createTabMenu(pages, onPick, activeIndex) {
 // showOptionsPanel() drives after a build.
 let panel = null;
 let optionsPanelVisible = false;
+
+// YouTube's own scroll listener resets the scroll offsets of what scrolls
+// inside its page, which would throw a settings page back to its top. Scrolls
+// inside the panel are the panel's: they stop here, in the capture phase.
+window.addEventListener(
+  'scroll',
+  (evt) => {
+    if (panel && evt.target instanceof Node && panel.element.contains(evt.target)) {
+      evt.stopImmediatePropagation();
+    }
+  },
+  true
+);
 let panelInitBlock = false;
 
 /** Whether the options panel is currently shown. */
