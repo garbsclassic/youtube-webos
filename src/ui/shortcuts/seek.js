@@ -186,7 +186,13 @@ function applyPendingSeek() {
   }
   target = Math.max(0, target);
   // Setting the same time still starts a seek that never settles on the B4.
-  if (target !== current) video.currentTime = target;
+  if (target === current) return;
+  video.currentTime = target;
+  // A seek from pause plays on from where it lands.
+  if (video.paused && !video.ended) {
+    const played = video.play();
+    if (played && typeof played.catch === 'function') played.catch(() => {});
+  }
 }
 
 /**

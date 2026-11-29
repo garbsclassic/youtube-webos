@@ -537,11 +537,12 @@ The UI Tweaks page: shelf opacity, previews, titles, rows ahead, Liquid Glass, t
 
 > The options panel: the container and its tab menu, showing and hiding it and keeping focus inside it.
 
-289 lines · imports [core/config.js](core.md#mod-config-js), [core/page-state.js](core.md#mod-page-state-js), [features/sponsorblock/popup.js](features-sponsorblock.md#mod-popup-js), [ui/dom.js](ui.md#mod-dom-js), [ui/panel/pages.js](#mod-pages-js), [ui/panel/keyboard.js](#mod-keyboard-js), [ui/panel/focus-trap.js](#mod-focus-trap-js), [core/log.js](core.md#mod-log-js), [ui/shortcuts/bindings.js](ui-shortcuts.md#mod-bindings-js), [core/version.js](core.md#mod-version-js) · imported by [ui/shortcuts/actions.js](ui-shortcuts.md#mod-actions-js), [ui/shortcuts/router.js](ui-shortcuts.md#mod-router-js)
+302 lines · imports [core/config.js](core.md#mod-config-js), [core/page-state.js](core.md#mod-page-state-js), [features/sponsorblock/popup.js](features-sponsorblock.md#mod-popup-js), [ui/dom.js](ui.md#mod-dom-js), [ui/panel/pages.js](#mod-pages-js), [ui/panel/keyboard.js](#mod-keyboard-js), [ui/panel/focus-trap.js](#mod-focus-trap-js), [core/log.js](core.md#mod-log-js), [ui/shortcuts/bindings.js](ui-shortcuts.md#mod-bindings-js), [core/version.js](core.md#mod-version-js) · imported by [ui/shortcuts/actions.js](ui-shortcuts.md#mod-actions-js), [ui/shortcuts/router.js](ui-shortcuts.md#mod-router-js)
 
 **At load:**
 
 - **Calls:** [core/log.js › createLogger](core.md#fn-log-js-createlogger)
+- **Events:** listens to `scroll`
 
 <a id="fn-panel-js-createdeferredbuilder"></a>
 **`createDeferredBuilder(pages, container)`** · function · L35–64
@@ -583,14 +584,14 @@ The tab bar: a button per page, the first one active; `onPick(index)` on a click
 - **Called by:** [createOptionsPanel](#fn-panel-js-createoptionspanel)
 
 <a id="fn-panel-js-isoptionspanelvisible"></a>
-**`isOptionsPanelVisible()`** · function, exported · L105–107
+**`isOptionsPanelVisible()`** · function, exported · L118–120
 
 Whether the options panel is currently shown.
 
 - **Called by:** [ui/shortcuts/actions.js › ACTIONS.config_menu.run](ui-shortcuts.md#fn-actions-js-actions-config-menu-run), [ui/shortcuts/router.js › onKeyDown](ui-shortcuts.md#fn-router-js-onkeydown)
 
 <a id="fn-panel-js-createheading"></a>
-**`createHeading(afterToggle)`** · function · L115–146
+**`createHeading(afterToggle)`** · function · L128–159
 
 The heading with the logo. A logo click (a Magic Remote pointer affordance; the logo is not in the focus order) flips the theme and hands focus back through `afterToggle`; the UI Theme row on the UI Tweaks page is the key path. There is one drawn logo per look (blue, red, dark): the &lt;html> theme classes pick the one shown (panel.css, theme-red.css, theme-oled.css). A CSS filter on the blue image came out orange for red and too bright for OLED.
 
@@ -598,7 +599,7 @@ The heading with the logo. A logo click (a Magic Remote pointer affordance; the 
 - **Called by:** [createOptionsPanel](#fn-panel-js-createoptionspanel)
 
 <a id="fn-panel-js-createheading-toggletheme"></a>
-**`createHeading.toggleTheme()`** · arrow · L117–122
+**`createHeading.toggleTheme()`** · arrow · L130–135
 
 Switches to the next UI theme (a click on the logo).
 
@@ -606,7 +607,7 @@ Switches to the next UI theme (a click on the logo).
 - **Settings:** reads `uiTheme`; writes `uiTheme`
 
 <a id="fn-panel-js-createheading-logo"></a>
-**`createHeading.logo(src, variant)`** · arrow · L127–134
+**`createHeading.logo(src, variant)`** · arrow · L140–147
 
 One of the heading's logos (one per theme; CSS shows the current one); a click switches the theme.
 
@@ -614,7 +615,7 @@ One of the heading's logos (one per theme; CSS shows the current one); a click s
 - **Called by:** [createHeading](#fn-panel-js-createheading)
 
 <a id="fn-panel-js-createoptionspanel"></a>
-**`createOptionsPanel()`** · function · L152–230
+**`createOptionsPanel()`** · function · L165–243
 
 Builds the options panel: heading, tab bar, the Main page (the others are built later), the keyboard handler and the focus trap. Returns the element and its controls.
 
@@ -622,7 +623,7 @@ Builds the options panel: heading, tab bar, the Main page (the others are built 
 - **Called by:** [showOptionsPanel](#fn-panel-js-showoptionspanel)
 
 <a id="fn-panel-js-createoptionspanel-syncpopup"></a>
-**`createOptionsPanel.syncPopup()`** · arrow · L165–165
+**`createOptionsPanel.syncPopup()`** · arrow · L178–178
 
 Shows the SponsorBlock segment popup beside the panel while its page is open on a watch page.
 
@@ -630,7 +631,7 @@ Shows the SponsorBlock segment popup beside the panel while its page is open on 
 - **Called by:** [createOptionsPanel.setActivePage](#fn-panel-js-createoptionspanel-setactivepage)
 
 <a id="fn-panel-js-createoptionspanel-setactivepage"></a>
-**`createOptionsPanel.setActivePage(pageIndex)`** · arrow · L171–189
+**`createOptionsPanel.setActivePage(pageIndex)`** · arrow · L184–202
 
 Shows page `pageIndex` (building it first if needed), marks its tab, and moves the focus into it unless the user is on the tab bar.
 
@@ -638,12 +639,12 @@ Shows page `pageIndex` (building it first if needed), marks its tab, and moves t
 - **Called by:** [createOptionsPanel](#fn-panel-js-createoptionspanel)
 
 <a id="fn-panel-js-createoptionspanel-activetab"></a>
-**`createOptionsPanel.activeTab()`** · property · L224–224
+**`createOptionsPanel.activeTab()`** · property · L237–237
 
 The tab button of the open page.
 
 <a id="fn-panel-js-showoptionspanel"></a>
-**`showOptionsPanel(visible)`** · function, exported · L236–282
+**`showOptionsPanel(visible)`** · function, exported · L249–295
 
 Opens (building it the first time) or closes the options panel, with its keyboard handler, focus trap and popup. Toggles are ignored for 500 ms after the first build.
 
@@ -652,6 +653,6 @@ Opens (building it the first time) or closes the options panel, with its keyboar
 - **Browser:** `setTimeout`
 
 <a id="fn-panel-js-window-ytaf-paneltakestoggles"></a>
-**`window.ytaf_panelTakesToggles()`** · assigned · L289–289
+**`window.ytaf_panelTakesToggles()`** · assigned · L302–302
 
 Test hook: whether the panel takes toggles again (the first build's 500 ms block is over).

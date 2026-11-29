@@ -3,8 +3,9 @@
  * mode mark the document (ui/styles/html-classes.js), the panel's logo follows
  * the marks, the shelf opacity is written as a rule, the UI tweaks set their
  * <html> classes through the panel, and the toggle_oled shortcut puts up and
- * takes down the black overlay (no toast for it, the deactivation has one),
- * which the menu key ends, with its keep-alive presses underneath.
+ * takes down the black overlay (a warning toast above it when no video plays,
+ * the deactivation has one), which the menu key ends, and the overlay keeps a
+ * playing video playing underneath.
  *
  * Run: node tests/behaviour/theme-oled-test.cjs [bundle]
  */
@@ -18,7 +19,8 @@ const {
   toasts,
   panelCheckbox,
   cycleRow,
-  showPanel
+  showPanel,
+  videoModel
 } = require('../harness/fixtures.cjs');
 
 const report = createReport();
@@ -142,7 +144,11 @@ function boot(cfg, more) {
     t('red: the black overlay is on the page', !!d.getElementById('ytaf-oled-overlay'));
     // The welcome toast (2 s, here 200 ms) may come meanwhile on a loaded machine.
     const own = toasts().filter((m) => !/to open settings/.test(m));
-    t('red: no toast, which the overlay would cover anyway', own.length === 0, own.join(' | '));
+    t(
+      'red with no video playing: a toast above the overlay warns the screensaver may start',
+      own.length === 1 && /^Black Overlay Activated\nNo video playing/.test(own[0]),
+      own.join(' | ')
+    );
     await wait(150); // past the repeated-key debounce
     press(KEYS.RED);
     await wait(50);
@@ -244,31 +250,38 @@ function boot(cfg, more) {
 
   // ---- the overlay's keep-alive ---------------------------------------------------
   {
-    // The 30 min keep-alive at a ten-thousandth: 180 ms; the second press of
-    // each pair, 250 ms after the first, comes at once here.
+    // Entered over a playing video, the overlay resumes it if something pauses
+    // it, every 30s (3 ms here); it sends no keys.
+    let model;
     const page = createPage({
+      html: `<!doctype html><html><body class="WEB_PAGE_TYPE_WATCH"><ytlr-app>
+         <div id="ytlr-player__player-container"><video></video></div>
+       </ytlr-app></body></html>`,
+      url: 'https://www.youtube.com/tv#/watch?v=vid00000001',
       config: { showWatch: true },
       captureKeys: true,
-      timers: { scale: 10000, from: 250 }
+      timers: { scale: 10000, from: 250 },
+      setup(w) {
+        model = videoModel(w, { currentTime: 10, duration: 100, paused: false });
+      }
     });
     const { win, keys } = page;
     const d = win.document;
-    const ups = () => keys.filter((k) => k === KEYS.UP).length;
     press(win, KEYS.RED, d.body);
     t('setup: the overlay is up', !!d.getElementById('ytaf-oled-overlay'));
-    await wait(60);
-    t('nothing is pressed before the first keep-alive', ups() === 0, keys.join(','));
-    await waitFor(() => ups() >= 2);
-    t(
-      'under the overlay an UP and a second one 250 ms later keep the TV awake',
-      ups() === 2,
-      keys.join(',')
-    );
+    const own = toasts(win).filter((m) => !/to open settings/.test(m));
+    t('over a playing video: no toast', own.length === 0, own.join(' | '));
+    model.paused = true;
+    await waitFor(() => model.plays > 0, 5000);
+    t('a pause under the overlay is resumed', model.plays >= 1 && !model.paused);
+    t('and no key is sent for it', keys.length === 0, keys.join(','));
+    await wait(150); // past the repeated-key debounce
     press(win, KEYS.RED, d.body);
     t('setup: the overlay is down', !d.getElementById('ytaf-oled-overlay'));
-    const sent = ups();
-    await wait(400);
-    t('with the overlay down the keep-alive stops', ups() === sent, keys.join(','));
+    model.paused = true;
+    const plays = model.plays;
+    await wait(100);
+    t('with the overlay down a pause stays', model.plays === plays && model.paused);
   }
 
   report.finish();

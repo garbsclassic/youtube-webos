@@ -18,12 +18,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   total, never gets narrower while it is showing. Digits are a fixed width, so a running count
   doesn't jitter. A toast that fades out folds away, so the ones below slide up instead of
   jumping.
+- A seek from pause now plays the video from where it lands.
+- Toasts show above the black overlay, and a message can span two lines.
 
 ### Fixed
 
 - A seek pressed while YouTube is swapping the video player is no longer dropped.
 - A seek bound to a colour button jumps once per press. These buttons send two key codes, and
   both were counted.
+- The black overlay now keeps the TV awake. It used to send a remote key every 30 minutes,
+  which the TV ignores. Turned on over a playing video, it now resumes the video if something
+  pauses it. Turned on with nothing playing, it warns that the screensaver may start.
+- A settings page keeps its scroll position. YouTube's own scroll handling could throw it back
+  to the top.
 
 ## [0.4.0] - 2026/11/23
 

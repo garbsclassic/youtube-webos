@@ -173,6 +173,18 @@ function boot(cfg, bodyClass, timers) {
     );
   }
   {
+    // A seek from pause plays on from where it lands; one from play leaves it playing.
+    const { model, press } = boot({}, 'WEB_PAGE_TYPE_WATCH');
+    t('setup: the video is paused', model.paused && model.plays === 0);
+    press(KEY.seekFwd);
+    await waitFor(() => model.currentTime === 25);
+    t('a seek from pause plays the video', !model.paused && model.plays === 1, String(model.plays));
+    await wait(200);
+    press(KEY.seekFwd);
+    await waitFor(() => model.currentTime === 40);
+    t('a seek while playing does not call play again', model.plays === 1, String(model.plays));
+  }
+  {
     // Two presses 1.2s apart (here 120 ms) are two bursts, not one. The
     // burst's reset is set with its seek (20 ms here): a wait started once the
     // seek has landed is due after the reset, and Node runs timers in the

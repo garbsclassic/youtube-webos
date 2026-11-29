@@ -201,7 +201,7 @@ Undoes everything added, newest first.
 
 > DOM helpers shared by the features: the cached &lt;video> lookup, waiting for a node to appear, and a plain debounce.
 
-137 lines · imported by [features/screensaver-fix/index.js](features-screensaver-fix.md#mod-index-js), [features/sponsorblock/bar.js](features-sponsorblock.md#mod-bar-js), [features/sponsorblock/index.js](features-sponsorblock.md#mod-index-js), [features/video-quality/index.js](features-video-quality.md#mod-index-js), [features/watch/index.js](features-watch.md#mod-index-js), [ui/shortcuts/router.js](ui-shortcuts.md#mod-router-js), [ui/shortcuts/seek.js](ui-shortcuts.md#mod-seek-js), [ui/styles/html-classes.js](ui-styles.md#mod-html-classes-js)
+137 lines · imported by [features/screensaver-fix/index.js](features-screensaver-fix.md#mod-index-js), [features/sponsorblock/bar.js](features-sponsorblock.md#mod-bar-js), [features/sponsorblock/index.js](features-sponsorblock.md#mod-index-js), [features/video-quality/index.js](features-video-quality.md#mod-index-js), [features/watch/index.js](features-watch.md#mod-index-js), [ui/shortcuts/oled.js](ui-shortcuts.md#mod-oled-js), [ui/shortcuts/router.js](ui-shortcuts.md#mod-router-js), [ui/shortcuts/seek.js](ui-shortcuts.md#mod-seek-js), [ui/styles/html-classes.js](ui-styles.md#mod-html-classes-js)
 
 **At load:**
 
@@ -212,7 +212,7 @@ Undoes everything added, newest first.
 
 The page's &lt;video> element, cached while it stays in the document.
 
-- **Called by:** [features/screensaver-fix/index.js › findWatchVideo](features-screensaver-fix.md#fn-index-js-findwatchvideo), [features/sponsorblock/index.js › SponsorBlockHandler.bindOrWaitForVideo](features-sponsorblock.md#fn-index-js-sponsorblockhandler-bindorwaitforvideo), [features/sponsorblock/index.js › SponsorBlockHandler.updateLabels](features-sponsorblock.md#fn-index-js-sponsorblockhandler-updatelabels), [ui/shortcuts/router.js › onKeyDown](ui-shortcuts.md#fn-router-js-onkeydown), [ui/shortcuts/seek.js › applyPendingSeek](ui-shortcuts.md#fn-seek-js-applypendingseek), [ui/shortcuts/seek.js › doSkipChapter](ui-shortcuts.md#fn-seek-js-doskipchapter)
+- **Called by:** [features/screensaver-fix/index.js › findWatchVideo](features-screensaver-fix.md#fn-index-js-findwatchvideo), [features/sponsorblock/index.js › SponsorBlockHandler.bindOrWaitForVideo](features-sponsorblock.md#fn-index-js-sponsorblockhandler-bindorwaitforvideo), [features/sponsorblock/index.js › SponsorBlockHandler.updateLabels](features-sponsorblock.md#fn-index-js-sponsorblockhandler-updatelabels), [ui/shortcuts/oled.js › toggleOledOverlay](ui-shortcuts.md#fn-oled-js-toggleoledoverlay), [ui/shortcuts/router.js › onKeyDown](ui-shortcuts.md#fn-router-js-onkeydown), [ui/shortcuts/seek.js › applyPendingSeek](ui-shortcuts.md#fn-seek-js-applypendingseek), [ui/shortcuts/seek.js › doSkipChapter](ui-shortcuts.md#fn-seek-js-doskipchapter)
 - **Browser:** `querySelector`
 
 <a id="fn-dom-js-polluntil"></a>
@@ -588,7 +588,7 @@ The body class and the hash are settled half a second after the document is.
 
 > The remote control: key codes, the colour-key lookup, and synthetic key presses dispatched on the app's behalf.
 
-114 lines · imports [core/log.js](#mod-log-js) · imported by [features/auto-login/whos-watching.js](features-auto-login.md#mod-whos-watching-js), [features/screensaver-fix/shorts-keep-alive.js](features-screensaver-fix.md#mod-shorts-keep-alive-js), [features/video-quality/kickstart.js](features-video-quality.md#mod-kickstart-js), [ui/panel/controls/cycle-row.js](ui-panel.md#mod-controls-cycle-row-js), [ui/panel/keyboard.js](ui-panel.md#mod-keyboard-js), [ui/shortcuts/bindings.js](ui-shortcuts.md#mod-bindings-js), [ui/shortcuts/helpers.js](ui-shortcuts.md#mod-helpers-js), [ui/shortcuts/oled.js](ui-shortcuts.md#mod-oled-js), [ui/shortcuts/playback.js](ui-shortcuts.md#mod-playback-js), [ui/shortcuts/router.js](ui-shortcuts.md#mod-router-js), [ui/shortcuts/seek.js](ui-shortcuts.md#mod-seek-js)
+114 lines · imports [core/log.js](#mod-log-js) · imported by [features/auto-login/whos-watching.js](features-auto-login.md#mod-whos-watching-js), [features/screensaver-fix/shorts-keep-alive.js](features-screensaver-fix.md#mod-shorts-keep-alive-js), [features/video-quality/kickstart.js](features-video-quality.md#mod-kickstart-js), [ui/panel/controls/cycle-row.js](ui-panel.md#mod-controls-cycle-row-js), [ui/panel/keyboard.js](ui-panel.md#mod-keyboard-js), [ui/shortcuts/bindings.js](ui-shortcuts.md#mod-bindings-js), [ui/shortcuts/helpers.js](ui-shortcuts.md#mod-helpers-js), [ui/shortcuts/playback.js](ui-shortcuts.md#mod-playback-js), [ui/shortcuts/router.js](ui-shortcuts.md#mod-router-js), [ui/shortcuts/seek.js](ui-shortcuts.md#mod-seek-js)
 
 **At load:**
 
@@ -615,7 +615,7 @@ Getters for keyCode, which and charCode on every synthetic event: neither the co
 Dispatches a synthetic keydown and keyup for a remote key (REMOTE_KEYS entry) on `target`, with keyCode/which forced the way Chromium 38 needs; marked so real-press-only listeners ignore it.
 
 - **Calls:** [createDescriptor](#fn-remote-js-createdescriptor)
-- **Called by:** [features/auto-login/whos-watching.js › attemptActiveBypass](features-auto-login.md#fn-whos-watching-js-attemptactivebypass), [features/screensaver-fix/shorts-keep-alive.js › setShortsKeepAlive](features-screensaver-fix.md#fn-shorts-keep-alive-js-setshortskeepalive), [features/video-quality/kickstart.js › dismissRaisedControls](features-video-quality.md#fn-kickstart-js-dismissraisedcontrols), [ui/shortcuts/helpers.js › simulateBack](ui-shortcuts.md#fn-helpers-js-simulateback), [ui/shortcuts/oled.js › toggleOledOverlay](ui-shortcuts.md#fn-oled-js-toggleoledoverlay), [ui/shortcuts/playback.js › hideControlsAfterPause](ui-shortcuts.md#fn-playback-js-hidecontrolsafterpause), [ui/shortcuts/seek.js › doSkipChapter](ui-shortcuts.md#fn-seek-js-doskipchapter)
+- **Called by:** [features/auto-login/whos-watching.js › attemptActiveBypass](features-auto-login.md#fn-whos-watching-js-attemptactivebypass), [features/screensaver-fix/shorts-keep-alive.js › setShortsKeepAlive](features-screensaver-fix.md#fn-shorts-keep-alive-js-setshortskeepalive), [features/video-quality/kickstart.js › dismissRaisedControls](features-video-quality.md#fn-kickstart-js-dismissraisedcontrols), [ui/shortcuts/helpers.js › simulateBack](ui-shortcuts.md#fn-helpers-js-simulateback), [ui/shortcuts/playback.js › hideControlsAfterPause](ui-shortcuts.md#fn-playback-js-hidecontrolsafterpause), [ui/shortcuts/seek.js › doSkipChapter](ui-shortcuts.md#fn-seek-js-doskipchapter)
 
 <a id="mod-selectors-js"></a>
 
